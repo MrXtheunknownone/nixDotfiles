@@ -113,7 +113,7 @@ hl.config({
     }
 })
 
-local inactiveOpacity = hl.config({
+hl.config({
     decoration = {
         inactive_opacity = 0.9,
     }
@@ -234,6 +234,7 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client --toggle-panel
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 -- hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(rofi_menu))
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(rofi_menu .. " window"))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("/home/tim/.config/waybar/launch.sh"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("vivaldi"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
@@ -245,10 +246,12 @@ hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd('pgrep -x wf-recorder && p
 
 local isInactiveTransparent = true
 local function toggle_inactive_opacity()
-    if inactiveOpacity ~= nil then
-        inactiveOpacity:set_enabled(isInactiveTransparent)
-        isInactiveTransparent = not isInactiveTransparent
+    if isInactiveTransparent then
+        hl.exec_cmd("hyprctl keyword decoration:inactive_opacity 1.0")
+    else
+        hl.exec_cmd("hyprctl keyword decoration:inactive_opacity 0.9")
     end
+    isInactiveTransparent = not isInactiveTransparent
 end
 
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("notify-send $(date +%T)"))
@@ -349,6 +352,20 @@ hl.window_rule({
     match          = { class = ".*" },
 
     suppress_event = "maximize",
+})
+
+hl.window_rule({
+    name    = "thunderbird_floats",
+    match   = { class = "^thunderbird$", initial_title = "^Calendar Reminders$" },
+    float = true,
+    size = { 700, 500 },
+})
+
+hl.window_rule({
+    name    = "file_browser",
+    match   = { class = "^xdg-desktop-portal-gtk$" },
+    float = true,
+    size = { 1200, 750 },
 })
 
 hl.window_rule({

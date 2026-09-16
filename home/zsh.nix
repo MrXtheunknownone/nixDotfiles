@@ -28,6 +28,7 @@
       ll      = "ls -l";
       nv      = "nvim";
       rebuild = "sudo nixos-rebuild switch --flake /home/tim/.dotfiles";
+      print-store = "nix-store -q --requisites /run/current-system";
     };
 
     # The Ctrl + Y has to be checked, because it can also mean yank

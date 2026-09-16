@@ -10,5 +10,6 @@
     fzf
     ripgrep
     ncdu
+    sops
   ];
 }

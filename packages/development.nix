@@ -26,6 +26,7 @@
     # Tools
     claude-code
     lazygit
+    postman
   ];
 
   environment.sessionVariables = {

@@ -16,6 +16,8 @@
       confirm_os_window_close = 0;
       tab_bar_style           = "powerline";
       tab_powerline_style     = "round";
+      wheel_scroll_multiplier = 8.0;
+      touch_scroll_multiplier = 3.0;
     };
 
     # Colors are managed at runtime by lcars-theme-switch → ~/.config/kitty/colors.conf
