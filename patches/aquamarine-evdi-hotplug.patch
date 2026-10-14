@@ -1,0 +1,28 @@
+Backport of the evdi fix released in aquamarine v0.12.0.
+
+Mesa exposes no EGL device for evdi DRM nodes, so CDRMRenderer::attempt() can
+never succeed there and initMgpu() always returns false. onReady() tolerates
+that and emits the outputs anyway, which is why starting the compositor while
+docked works. CDRMConnector::connect() does not tolerate it and returns early,
+so a DisplayLink monitor plugged in after startup never becomes a monitor.
+
+Upstream fixed this with a rendererRequired flag set to false for evdi; this is
+the same change without the header modification.
+
+--- a/src/backend/drm/DRM.cpp
++++ b/src/backend/drm/DRM.cpp
+@@ -605,6 +605,14 @@
+ }
+ 
+ bool Aquamarine::CDRMBackend::initMgpu() {
++    // DisplayLink/evdi exposes KMS without a usable EGL renderer.
++    if (auto* drmVer = drmGetVersion(gpu->fd); drmVer) {
++        const bool isEvdi = drmVer->name && std::string_view(drmVer->name) == "evdi";
++        drmFreeVersion(drmVer);
++        if (isEvdi)
++            return true;
++    }
++
+     SP<CGBMAllocator> newAllocator;
+     if (primary || backend->primaryAllocator->type() != AQ_ALLOCATOR_TYPE_GBM) {
+         newAllocator            = CGBMAllocator::create(backend->reopenDRMNode(gpu->fd), backend);

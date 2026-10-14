@@ -45,12 +45,7 @@ hl.monitor({
     scale = "1.0"
 })
 
--- hl.monitor({
---     output = master_monitor,
---     mode = "5129x1440@165.00",
---     position = "0x0",
---     scale = "1.33"
--- })
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 -- Autostart
 
@@ -240,7 +235,7 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("vivaldi"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pkill -9 waybar || waybar &"))
 
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('mkdir -p ~/images/screenshots && grim -g "$(slurp -d)" - | tee ~/images/screenshots/snippet_$(date +%d.%m.%Y_%H-%M-%S).png | wl-copy'))
 hl.bind("Print", hl.dsp.exec_cmd('grim -o "$(hyprctl monitors -j | jq -r \'.[] | select(.focused) | .name\')" - | swappy -f -'))
 hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd('pgrep -x wf-recorder && pkill -SIGINT wf-recorder || mkdir -p ~/Videos/recordings && wf-recorder -g "$(slurp)" -f ~/Videos/recordings/recording_$(date +%d.%m.%Y_%H-%M-%S).mp4'))
 

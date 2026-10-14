@@ -3,6 +3,7 @@
   environment.systemPackages = with pkgs; [
     vivaldi
     qutebrowser
+    chromium
   ];
 
   # Chromium/Electron apps default to XWayland unless told otherwise; this makes

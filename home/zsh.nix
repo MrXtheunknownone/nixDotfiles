@@ -28,12 +28,14 @@
       ll      = "ls -l";
       nv      = "nvim";
       rebuild = "sudo nixos-rebuild switch --flake /home/tim/.dotfiles";
-      print-store = "nix-store -q --requisites /run/current-system";
+      dependency-tree = "nix-store -q --tree /run/current-system";
     };
 
     # The Ctrl + Y has to be checked, because it can also mean yank
     initContent = ''
       bindkey '^Y' autosuggest-accept
+
+      source ${./zsh/change-jdk.zsh}
     '';
 
   };

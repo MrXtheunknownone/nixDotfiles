@@ -18,8 +18,10 @@
     mdbook
     python3
     javacc
-    jdk
+    jdk21
+    jdk25
     gradle
+    maven
     dart
     nodejs
 

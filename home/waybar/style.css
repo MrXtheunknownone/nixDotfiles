@@ -118,18 +118,22 @@ tooltip label {
   margin: 0 0 0 4px;
   background: @vpn;
 }
-#custom-vpn.inactive { background: @gray; }
+#custom-vpn.connected  { background: @vpn; }
+#custom-vpn.connecting { background: @vol; }
+#custom-vpn.error { background: @notif; }
+#custom-vpn.off { background: @gray; color: @ghost; }
 
 #network { background: @blue; }
 #network.disconnected { background: @gray; color: @ghost; }
 
+/* the colour tracks the charge level at all times — gating it on :not(.charging)
+   hid it permanently on a machine that lives on AC. Only the blink is gated. */
 #battery { background: @bright; }
-#battery.charging { background: @bright; }
-#battery.warning:not(.charging) { background: @vol; }
-#battery.critical:not(.charging) {
-  background: @term;
-  color: @ink;
-  /* animation: blink 1s steps(2, jump-none) infinite;*/
+#battery.normal   { background: @blue; }
+#battery.warning  { background: @vol; }
+#battery.critical { background: @notif; }
+#battery.critical:not(.charging):not(.plugged):not(.not-charging) {
+  animation: blink 1s steps(2, end) infinite;
 }
 @keyframes blink { 50% { opacity: 0.35; } }
 

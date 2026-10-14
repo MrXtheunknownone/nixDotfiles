@@ -42,10 +42,11 @@
         "scroll-step": 1
     },
     "custom/vpn": {
-        "exec": "systemctl is-active --quiet openvpn-isys.service && printf '{\"text\":\"\",\"class\":\"active\",\"tooltip\":\"VPN active\"}' || printf '{\"text\":\"\",\"class\":\"inactive\",\"tooltip\":\"VPN inactive\"}'",
+        "exec": "$HOME/.config/waybar/vpn-status.sh",
         "return-type": "json",
         "interval": 5,
         "on-click": "systemctl is-active --quiet openvpn-isys.service && sudo systemctl stop openvpn-isys.service || sudo systemctl start openvpn-isys.service; pkill -RTMIN+8 waybar",
+        "on-click-right": "sudo systemctl stop openvpn-isys.service; sudo systemctl start openvpn-isys.service; pkill -RTMIN+8 waybar",
         "signal": 8,
         "tooltip": true
     },
@@ -62,15 +63,18 @@
     },
     "battery": {
         "states": {
+            "normal": 55,
             "warning": 30,
             "critical": 15
         },
         "format": "{icon} {capacity}%",
-        "format-charging": "{capacity}%",
-        "format-full": " {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-not-charging": " {capacity}%",
+        "format-full": " {capacity}%",
         "tooltip": true,
         "tooltip-format": "{capacity}% // {timeTo}",
-        "format-icons": [ "", "", "", "", "" ]
+        "format-icons": [ "", "", "", "", "" ]
     },
     "custom/notification": {
         "tooltip": true,

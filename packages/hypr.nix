@@ -1,6 +1,16 @@
 {pkgs, ...}:
 {
 
+  # Backport of aquamarine v0.12.0; without it DisplayLink monitors only
+  # attach when the compositor starts docked. Drop once nixpkgs has >= 0.12.
+  nixpkgs.overlays = [
+    (final: prev: {
+      aquamarine = prev.aquamarine.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ../patches/aquamarine-evdi-hotplug.patch ];
+      });
+    })
+  ];
+
   # https://wiki.nixos.org/wiki/Hyprland
   programs.hyprland = {
     enable = true;

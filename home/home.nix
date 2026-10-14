@@ -191,6 +191,32 @@ in {
   xdg.configFile."waybar/config.jsonc".source = ./waybar/config.jsonc;
   xdg.configFile."waybar/style.css".source = ./waybar/style.css;
   xdg.configFile."waybar/launch.sh".source = ./waybar/launch.sh;
+  xdg.configFile."waybar/vpn-status.sh" = {
+    source = ./waybar/vpn-status.sh;
+    executable = true;
+  };
+
+  xdg.configFile."swaync/battery-notify.sh" = {
+    source = ./swaync/battery-notify.sh;
+    executable = true;
+  };
+
+  systemd.user.services.battery-notify = {
+    Unit.Description = "Low battery notification";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "%h/.config/swaync/battery-notify.sh";
+    };
+  };
+
+  systemd.user.timers.battery-notify = {
+    Unit.Description = "Check the battery level every minute";
+    Timer = {
+      OnBootSec = "2min";
+      OnUnitActiveSec = "1min";
+    };
+    Install.WantedBy = [ "timers.target" ];
+  };
 
   # Wofi
   xdg.configFile."wofi/config".source = ./wofi/config;
