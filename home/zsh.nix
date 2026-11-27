@@ -36,6 +36,7 @@
       bindkey '^Y' autosuggest-accept
 
       source ${./zsh/change-jdk.zsh}
+      source ${./zsh/lag.zsh}
     '';
 
   };

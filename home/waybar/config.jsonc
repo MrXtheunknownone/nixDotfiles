@@ -8,7 +8,7 @@
 
     "modules-left": [ "custom/lcars-endcap", "hyprland/workspaces", "tray" ],
     "modules-center": [ "clock" ],
-    "modules-right": [ "pulseaudio", "custom/vpn", "network", "battery", "custom/notification" ],
+    "modules-right": [ "custom/scroll-boost", "pulseaudio", "custom/vpn", "network", "battery", "custom/notification" ],
 
     "custom/lcars-endcap": {
         "format": "LCARS",
@@ -40,6 +40,11 @@
             "default": ["", ""]
         },
         "scroll-step": 1
+    },
+    "custom/scroll-boost": {
+        "exec": "hyprctl getoption input:scroll_factor | awk '/^float:/ && $2 > 1 { print \"󱐋\" }'",
+        "signal": 9,
+        "tooltip": false
     },
     "custom/vpn": {
         "exec": "$HOME/.config/waybar/vpn-status.sh",

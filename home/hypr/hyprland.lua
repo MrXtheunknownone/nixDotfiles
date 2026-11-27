@@ -49,7 +49,19 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 -- Autostart
 
+local function start_whatsapp_in_tray()
+    local first_window
+    first_window = hl.on("window.open", function(window)
+        if not window.class:lower():find("whatsapp", 1, true) then return end
+        first_window:remove()
+        local address = window.address:find("^0x") and window.address or "0x" .. window.address
+        hl.dispatch(hl.dsp.window.close({ window = "address:" .. address }))
+    end)
+    hl.exec_cmd("whatsapp-electron")
+end
+
 hl.on("hyprland.start", function()
+    start_whatsapp_in_tray()
     -- hl.exec_cmd("nm-applet")
     hl.exec_cmd("swaync")
     hl.exec_cmd("waybar")
@@ -194,11 +206,11 @@ hl.config({
 
         sensitivity  = 0.4, -- -1.0 - 1.0, 0 means no modification.
 
-        natural_scroll = true,
+        natural_scroll = false,
 
         touchpad     = {
-            natural_scroll = false,
-            scroll_factor  = -0.3, -- TODO TL: This is device specific
+            natural_scroll = true,
+            scroll_factor  = 0.3, -- TODO TL: This is device specific
         },
     },
 })
@@ -235,22 +247,25 @@ hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("vivaldi"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd("pkill -9 waybar || waybar &"))
 
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd('mkdir -p ~/images/screenshots && grim -g "$(slurp -d)" - | tee ~/images/screenshots/snippet_$(date +%d.%m.%Y_%H-%M-%S).png | wl-copy'))
-hl.bind("Print", hl.dsp.exec_cmd('grim -o "$(hyprctl monitors -j | jq -r \'.[] | select(.focused) | .name\')" - | swappy -f -'))
-hl.bind(mainMod .. " + CTRL + Print", hl.dsp.exec_cmd('pgrep -x wf-recorder && pkill -SIGINT wf-recorder || mkdir -p ~/Videos/recordings && wf-recorder -g "$(slurp)" -f ~/Videos/recordings/recording_$(date +%d.%m.%Y_%H-%M-%S).mp4'))
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd('mkdir -p ~/images/screenshots && grim -g "$(slurp -d)" - | tee ~/images/screenshots/snippet_$(date +%d.%m.%Y_%H-%M-%S).png | wl-copy'))
+hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd('grim -o "$(hyprctl monitors -j | jq -r \'.[] | select(.focused) | .name\')" - | swappy -f -'))
+hl.bind(mainMod .. " + CTRL + S", hl.dsp.exec_cmd('pgrep -x wf-recorder && pkill -SIGINT wf-recorder || mkdir -p ~/Videos/recordings && wf-recorder -g "$(slurp)" -f ~/Videos/recordings/recording_$(date +%d.%m.%Y_%H-%M-%S).mp4'))
 
-local isInactiveTransparent = true
-local function toggle_inactive_opacity()
-    if isInactiveTransparent then
-        hl.exec_cmd("hyprctl keyword decoration:inactive_opacity 1.0")
-    else
-        hl.exec_cmd("hyprctl keyword decoration:inactive_opacity 0.9")
-    end
-    isInactiveTransparent = not isInactiveTransparent
+local TRANSPARENT_ACTIVE_OPACITY = 0.94
+local TRANSPARENT_INACTIVE_OPACITY = 0.9
+local function toggle_transparency()
+    local isTransparent = hl.get_config("decoration.active_opacity") < 1.0
+        or hl.get_config("decoration.inactive_opacity") < 1.0
+    hl.config({
+        decoration = {
+            active_opacity = isTransparent and 1.0 or TRANSPARENT_ACTIVE_OPACITY,
+            inactive_opacity = isTransparent and 1.0 or TRANSPARENT_INACTIVE_OPACITY
+        }
+    })
 end
 
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("notify-send $(date +%T)"))
-hl.bind(mainMod .. " + M", toggle_inactive_opacity)
+hl.bind(mainMod .. " + M", toggle_transparency)
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd("wayscriber --daemon-toggle"))
 hl.bind(mainMod .. " + Z", hl.dsp.window.center())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
@@ -290,13 +305,22 @@ hl.bind(mainMod .. " + CTRL + right", hl.dsp.exec_cmd('bash -c \'hyprctl dispatc
 hl.bind(mainMod .. " + CTRL + left",  hl.dsp.exec_cmd('bash -c \'hyprctl dispatch "hl.dsp.workspace.move({ workspace = $(hyprctl activeworkspace -j | jq .id), monitor = \\"-1\\" })"\' '))
 
 -- Cycle workspaces
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + odiaeresis", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + adiaeresis", hl.dsp.focus({ workspace = "e-1" }))
 -- Per-monitor workspace cycle (only cycles workspaces on the focused monitor)
 hl.bind(mainMod .. " + ALT + H", hl.dsp.exec_cmd("bash /home/tim/.config/hypr/workspace-manager.sh cycle -1"))
 hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("bash /home/tim/.config/hypr/workspace-manager.sh cycle +1"))
+
+local NORMAL_SCROLL_FACTOR = 1.0
+local BOOSTED_SCROLL_FACTOR = 5.0
+local function set_scroll_factor(factor)
+    hl.config({ input = { scroll_factor = factor } })
+    hl.exec_cmd("pkill -RTMIN+9 waybar")
+end
+set_scroll_factor(NORMAL_SCROLL_FACTOR)
+
+hl.bind("SUPER_L", function() set_scroll_factor(BOOSTED_SCROLL_FACTOR) end, { non_consuming = true, ignore_mods = true, transparent = true })
+hl.bind("SUPER_L", function() set_scroll_factor(NORMAL_SCROLL_FACTOR) end, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })

@@ -11,5 +11,6 @@
     ripgrep
     ncdu
     sops
+    libreoffice
   ];
 }

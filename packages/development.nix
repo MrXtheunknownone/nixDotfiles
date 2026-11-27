@@ -1,4 +1,12 @@
-{ pkgs, ... }: {
+{ pkgs, lib, ... }: {
+  nixpkgs.overlays = [
+    (final: prev: {
+      claude-code = prev.claude-code.override {
+        manifest = lib.importJSON ./claude-code-manifest.json;
+      };
+    })
+  ];
+
   virtualisation.docker = {
     enable = true;
   };
@@ -14,6 +22,7 @@
     # Languages
     gcc
     rustc
+    rust-analyzer
     cargo
     mdbook
     python3
