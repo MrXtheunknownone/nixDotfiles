@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Mr Nix
+Description=Mr. Nix minimal boot splash
+ModuleName=script
+
+[script]
+ImageDir=.
+ScriptFile=mr-nix.script

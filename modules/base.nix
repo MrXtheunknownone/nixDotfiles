@@ -9,6 +9,7 @@
     ../packages/git.nix
     ../packages/hypr.nix
     ../packages/media.nix
+    ../packages/plymouth.nix
     ../packages/shell.nix
     ../packages/social.nix
     ../packages/sound.nix
@@ -26,12 +27,31 @@
     loader.systemd-boot.enable = true;
     loader.efi.canTouchEfiVariables = true;
 
+    consoleLogLevel = 3;
+    kernelParams = [ 
+      "quiet"
+      "splash"
+      "boot.shell_on_fail"
+      "loglevel=3"
+      "rd.udev.log_level=3"
+      "rd.systemd.show_status=auto"
+      "udev.log_priority=3"
+    ];
+
+    kernelModules = [ "evdi" ];
     extraModulePackages = [
       config.boot.kernelPackages.evdi
     ];
     initrd = {
-      kernelModules = [
-        "evdi"
+      verbose = false;
+      systemd.enable = true;
+      kernelModules = [ "amdgpu" ];
+      availableKernelModules = [
+        "drm"
+        "fb_sys_fops"
+        "syscopyarea"
+        "sysfillrect"
+        "sysimgblt"
       ];
     };
   };
